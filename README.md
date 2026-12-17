@@ -36,11 +36,15 @@ These checks cover ordinary request processing at the pinned revision. They do n
 
 ## Interactive case study
 
-[Open the website](https://ishuu9837.github.io/code0-flask-exploration/) · [Read the report](docs/downloads/Y-Eswar-Code0-Flask.pdf) · [Download the complete study](docs/downloads/Code0-Flask-Submission.zip)
+[Website source](docs/) · [Read the report](docs/downloads/Y-Eswar-Code0-Flask.pdf) · [Download the complete study](docs/downloads/Code0-Flask-Submission.zip)
 
 The site in [docs](docs/) replays the three observed responses. It includes the original workspace captures, five findings, a sortable list of twelve opportunities, three proposals and the Branch Evidence PRD. The proposed UI and pilot targets are identified separately from the observed results.
 
-To preview locally, run `python3 -m http.server 8000 --directory docs` from the repository root and visit http://localhost:8000/. The site uses self-hosted fonts, HTML, CSS and plain JavaScript. GitHub Pages serves the `docs/` folder on `main`.
+To preview locally, run `python3 -m http.server 8000 --directory docs` from the repository root and visit http://localhost:8000/. The site uses self-hosted fonts, HTML, CSS and plain JavaScript.
+
+### Deploy on Vercel
+
+Import the `main` branch, set **Root Directory** to `docs` and choose **Other** as the framework preset. The directory contains a ready-to-serve `index.html` and all static assets. No build command, Python environment or environment variables are needed.
 
 ### Attribution
 
