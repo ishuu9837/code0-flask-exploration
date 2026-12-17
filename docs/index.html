@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code0 × Flask · Product case study by Y Eswar</title>
+<meta name="description" content="Follow a Flask request through three tested paths, inspect Code0’s answers and explore a proposal for comparing branches inside VS Code.">
+<meta name="site-kind" content="software"><meta name="page-type" content="software">
+<meta property="og:title" content="When does Flask skip the view? · Code0 × Flask">
+<meta property="og:description" content="A developer’s investigation of Code0, with a request trace, five findings and three feature proposals.">
+<meta property="og:type" content="website"><meta property="og:image" content="https://ishuu9837.github.io/code0-flask-exploration/share.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff">
+<link rel="icon" href="images/code0.png"><link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<link rel="stylesheet" href="assets/motion/motion.css"><link rel="stylesheet" href="assets/moments/marquee-row/moment.css">
+<script type="module" src="assets/moments/moments.js"></script>
+<link rel="stylesheet" href="style.css"><script defer src="study.js"></script>
+</head>
+<body>
+<!-- Software case study. Collage / white-link-blue / Manrope / sand / ruled ground / marquee-row / nav-cards / footer-statement / close-type / dark-band / pill / ring. -->
+
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="19" r="2.4"/><path d="M6 8v8m12-8c0 8-12 1-12 9"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</defs></svg>
+<header class="nav"><a href="#main" class="skip">Skip to content</a><div class="wrap bar">
+<a class="brand" href="#overview"><img width="40" height="40" src="images/code0.png" alt="">Code0 <span>×</span> Flask</a>
+<nav id="navigation" aria-label="Study chapters">
+<a href="#findings">Findings</a><a href="#priorities">Priorities</a><a href="#proposals">Proposals</a><a href="#prd">PRD</a><a href="#resources">Resources</a>
+</nav>
+<a class="external" href="https://github.com/ishuu9837/code0-flask-exploration">GitHub <svg><use href="#out"/></svg></a>
+<button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+</div></header>
+<main id="main" tabindex="-1"><noscript><p class="wrap">The trace and interactive sections use JavaScript. <a href="downloads/Y-Eswar-Code0-Flask.pdf"><u>Read the complete study in PDF</u></a>.</p></noscript>
+<section class="hero hero--collage" id="overview" data-enter><div class="wrap hero-grid">
+<div class="hero__text hero-text">
+<div class="eyebrow"><span class="client"><img src="images/frigga.png" alt="Frigga"></span> Product study <span>/</span> Y Eswar</div>
+<h1>When does Flask <em>skip the view?</em></h1>
+<p class="lead hero__lead">Three requests returned HTTP 200. Only one ran the view. I used Code0 to trace the difference and tested its answer against Flask.</p>
+<div class="actions hero__actions"><a class="btn" href="#findings">Explore the study <svg><use href="#down"/></svg></a><a class="btn alt" href="downloads/Y-Eswar-Code0-Flask.pdf" download>Download PDF <svg><use href="#save"/></svg></a></div>
+<div class="proof"><a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e"><svg><use href="#branch"/></svg>pallets/flask @ 49943b5</a><span>·</span> Code0 v2.3.4</div>
+</div>
+<div class="hero__art" data-visual role="group" aria-label="Interactive replay of three recorded Flask responses">
+<div class="trace app-frame ly-piece--main" data-path="skip">
+<div class="winbar"><svg><use href="#branch"/></svg>Request trace <span class="spacer"></span><span class="file">app.py</span><span class="dots" aria-hidden="true">•••</span></div>
+<div class="controls"><span id="trace-title">Choose a <code>before_request</code> return value</span>
+<div class="seg" role="group" aria-labelledby="trace-title"><button aria-pressed="false" data-case="none">None</button><button aria-pressed="true" aria-label="Empty string" data-case="empty">""</button><button aria-pressed="false" data-case="hello">"hello"</button></div></div>
+<div class="flow">
+<div class="start node"><span>ƒ</span>preprocess_request</div>
+<div class="stub"></div><div class="guard">rv is None<span>?</span></div>
+<div class="routes">
+<svg viewBox="0 0 400 144" preserveAspectRatio="none" class="wires" aria-hidden="true">
+<path class="yes" d="M200 0V6Q200 19 187 19H111Q98 19 98 32V112Q98 125 111 125H187Q200 125 200 138V144"/>
+<path class="no" d="M200 0V6Q200 19 213 19H289Q302 19 302 32V112Q302 125 289 125H213Q200 125 200 138V144"/>
+</svg>
+<div class="yes box"><small>YES</small><div class="node">Run view</div></div>
+<div class="no box"><small>NO</small><div class="node">Skip view</div></div></div>
+<div class="end node"><span>ƒ</span>finalize_request</div>
+</div>
+</div>
+<div class="outcome ly-piece--note" aria-live="polite"><span class="tick"><svg><use href="#ok"/></svg></span><div><strong>200 OK</strong><span id="outcome">View skipped · Empty body</span></div></div>
+</div>
+</div></section>
+<section id="findings" class="dark"><div class="wrap">
+<div class="eyebrow">01 / Product exploration</div>
+<h2>What Code0 got right</h2>
+<p class="intro">Chat could read the checkout even when Git Tree couldn’t recognize it. I checked each answer against Git, Flask’s source or a running test.</p>
+<div class="reader" data-visual>
+<div class="questions" role="group" aria-label="Choose a finding">
+<button aria-pressed="true"><span>01</span>Workspace detection</button><button aria-pressed="false"><span>02</span>Route registration</button><button aria-pressed="false"><span>03</span>The skipped view</button><button aria-pressed="false"><span>04</span>Running tests in CI</button><button aria-pressed="false"><span>05</span>The empty string</button>
+</div>
+<article class="answer" aria-live="polite" id="answer"></article>
+</div>
+</div></section>
+<section id="priorities"><div class="wrap">
+<div class="eyebrow">02 / Research and prioritisation</div>
+<h2>Twelve opportunities for Code0</h2>
+<div class="toolbar"><p>Score = 2 × impact + feasibility. Each input is an estimate from 1 to 5.</p><button class="link" data-open="method">Read the rationale <svg><use href="#go"/></svg></button></div>
+<table class="ranking" data-visual><thead><tr><th scope="col">Opportunity</th><th scope="col"><button data-sort="2">Impact</button></th><th scope="col"><button data-sort="3">Feasibility</button></th><th scope="col" aria-sort="descending"><button data-sort="4">Score</button></th></tr></thead><tbody></tbody></table>
+</div></section>
+<section id="proposals" class="soft"><div class="wrap">
+<div class="eyebrow">03 / Feature proposals</div>
+<h2>Three features worth testing</h2>
+<p class="intro">Start with the request branch. A contributor can check it in a few lines of Python, even when the team graph is unavailable.</p>
+<div class="cards">
+<article><div data-visual class="mini fork" aria-hidden="true"><code>rv is None</code><svg viewBox="0 0 250 54"><path d="M125 0V15Q125 26 114 26H70Q59 26 59 37V54M125 0V15Q125 26 136 26H180Q191 26 191 37V54"/></svg><div><code>Run view</code><code>Skip view</code></div></div>
+<h3>Branch evidence</h3><p>Show which condition skips a call and link to the test that checks it.</p><button data-open="proposal1" class="link">Read proposal 01 <svg><use href="#go"/></svg></button></article>
+<article><div data-visual class="mini readiness" aria-hidden="true"><div><div>Local files <b>Readable</b></div><div>Git Tree <b>Check root</b></div><div>Team graph <b>Unverified</b></div></div></div>
+<h3>Workspace readiness</h3><p>Show which step is blocking a trace and let the developer resume after fixing it.</p><button data-open="proposal2" class="link">Read proposal 02 <svg><use href="#go"/></svg></button></article>
+<article><div data-visual class="mini revision" aria-hidden="true"><div><div>Signature changed</div><code>− full_dispatch_request()</code><code>+ full_dispatch_request(ctx)</code></div></div>
+<h3>Revision check</h3><p>Highlight changed signatures before a reviewer approves a plan written against older code.</p><button data-open="proposal3" class="link">Read proposal 03 <svg><use href="#go"/></svg></button></article>
+</div></div></section>
+<section id="prd"><div class="wrap">
+<div class="eyebrow">04 / Product requirements</div>
+<h2>Branch evidence in practice</h2>
+<div class="split">
+<div><p class="intro">The proposed workflow starts at a Chat citation. Follow the decision, check the test and preview the evidence before adding it to a plan.</p>
+<div class="steps" role="group" aria-label="Prototype steps"><button aria-pressed="true">01 <span>Compare paths</span></button><button aria-pressed="false">02 <span>Inspect evidence</span></button><button aria-pressed="false">03 <span>Preview handoff</span></button></div>
+<button data-open="requirements" class="btn">Read the full PRD <svg><use href="#go"/></svg></button>
+</div>
+<div class="prototype"><div class="mock" data-visual><div class="winbar"><svg><use href="#branch"/></svg>Code0 · Prototype<span class="spacer"></span><span class="file">49943b5</span></div><div class="state" id="state" aria-live="polite"></div></div></div>
+</div></div></section>
+<section id="pilot" class="dark"><div class="wrap">
+<div class="eyebrow">05 / Proposed pilot</div><h2>Would developers find the right line?</h2>
+<p class="intro">Give 24 Python developers two comparable tasks in different orders. Compare the current Chat answer with the prototype. Count timeouts as failures.</p>
+<div class="targets"><div><b>+15 <small>pp</small></b>Target increase in correct explanations within five minutes</div><div><b>20%</b>Target reduction in median time for correct answers</div><div><b>≥95%</b>Required accuracy on the labelled comparison set</div></div>
+<div class="schedule" data-visual><div class="phase"><small>Week 1</small>Observe five developers</div><div class="phase"><small>Weeks 2–3</small>Build the comparison</div><div class="phase"><small>Week 4</small>Link tests and plans</div><div class="phase"><small>Weeks 5–6</small>Run the paired study</div></div>
+</div></section>
+<section id="resources"><div class="wrap">
+<div class="eyebrow">06 / Resources</div><h2>Reproduce the Flask checks</h2>
+<p class="intro">The package includes the 12-page report, four workspace captures, a Python probe and a runner for four upstream tests. The full CI matrix was outside this study.</p>
+<div class="actions"><a class="btn" href="downloads/Code0-Flask-Submission.zip" download>Download study ZIP <svg><use href="#save"/></svg></a><a class="btn alt" href="downloads/Y-Eswar-Code0-Flask.pdf">Open report <svg><use href="#out"/></svg></a></div>
+<div class="marquee" data-moment="marquee-row"><ul class="mo-mq__track"><li>scaffold.py</li><li>sansio/app.py</li><li>app.py</li><li>test_basic.py</li><li>tests.yaml</li><li>pyproject.toml</li><li>probe.py</li><li>verify.py</li></ul></div>
+<div class="listing" data-visual><a href="https://marketplace.visualstudio.com/items?itemName=frigga.code0" aria-label="View CodeZero AI IDE on Visual Studio Marketplace"><img width="1502" height="418" src="images/marketplace.png" alt="CodeZero AI IDE by Frigga Labs, captured on the Visual Studio Marketplace"></a><div class="refs"><a href="https://github.com/ishuu9837/code0-flask-exploration">Verification code <svg><use href="#out"/></svg></a><a href="https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e">Flask snapshot <svg><use href="#out"/></svg></a><a href="https://marketplace.visualstudio.com/items?itemName=frigga.code0">Code0 extension <svg><use href="#out"/></svg></a></div></div>
+<footer><strong>Y Eswar</strong><p>Independent product study · December 2026<br>Codex assisted with exploration, verification and writing.</p><a href="#overview">Back to top ↑</a></footer>
+</div></section>
+</main>
+<dialog aria-labelledby="dialog-title"><div class="dialogbar"><span>Code0 × Flask</span><button aria-label="Close dialog" id="dismiss"><svg><use href="#close"/></svg></button></div><div class="document"></div></dialog>
+<template id="method"><h2>Why branch evidence comes first</h2><p>In the <a href="https://survey.stackoverflow.co/2025/ai">2025 Stack Overflow survey</a>, 66% cited almost-correct AI solutions as a frustration. <a href="https://citeseerx.ist.psu.edu/document?doi=3dda5d9a5e4eb27760e8a4a381a1057ce0ba7d65&amp;repid=rep1&amp;type=pdf">Sillito, Murphy and De Volder</a> studied how developers move from locating code to understanding relationships. Neither study measured Code0 users specifically.</p><h3>How to read the scores</h3><p>Impact ranges from minor inconvenience to a blocked task or incorrect edit. Feasibility ranges from new infrastructure to a small change using existing data. The ranking gives twice as much weight to impact and breaks ties by relevance to understanding code.</p><p>The first two ideas tied. Flask gives us a testable example for comparing branches. Ship a small Git diagnostic alongside it and move readiness first if most pilot users cannot reach Chat.</p><h3>Limits of the walkthrough</h3><p>One shallow clone on macOS, with Code0 2.3.4 already installed. Safari showed a ready account while VS Code waited. Brave completed sign-in. A second checkout opened in Restricted Mode, so the cause of the Git detection issue remains unknown.</p></template>
+<template id="proposal1"><h2>01 / Branch evidence in Code0</h2>
+<p><strong>Decision requested</strong> · Pilot with Python maintainers who review agent-generated changes and contributors tracing their first bug.</p>
+<h3>The problem</h3>
+<p>A contributor sees a successful response and assumes the route ran. In Flask a hook can return that response before dispatch. A list of reachable functions can include the right names and still lead someone to edit the wrong one.</p>
+<h3>Proposed interaction</h3>
+<p>Add Compare paths beside a Chat citation and reuse it in the Functions trace. At a conditional call, offer <strong>Compare paths</strong>. Show what must be true for each path, what gets skipped, and the first common step. Attach the guard’s source location and a test candidate to each explanation. Keep uncertain callback targets visibly unresolved.</p>
+<ol>
+<li>Select <code>full_dispatch_request</code> and compare the paths at <code>rv is None</code>.</li>
+<li>Select “Hook returned a value”. Dispatch dims and finalization stays visible.</li>
+<li>Open the guard, then inspect the early-return test’s event assertion.</li>
+<li>Copy the selected condition and references into a Code0 plan for review.</li>
+</ol>
+<h3>Why invest</h3>
+<p>A specific counterexample helps a developer reject a bad edit before delegating it. Measure correct explanations within five minutes and track edits proposed in the wrong function.</p>
+<h3>Engineering and trade-off</h3>
+<p>Use the existing trace selection if it exposes a file range. Parse the saved Python function locally and support one guarded call at a time. Resolve source ranges against the checkout. Treat a test match as a suggestion. Full runtime instrumentation would require execution permissions and environment setup. Defer it until static explanations have been evaluated.</p></template>
+<template id="proposal2"><h2>02 / Workspace readiness</h2>
+<p><strong>Target</strong> · First-time users, especially developers evaluating Code0 on a public project before involving a team.</p>
+<h3>The problem</h3>
+<p>Opening a folder, enabling extensions, signing into Frigga, indexing a repository and connecting a chat provider are different steps. A developer can spend time fixing the wrong one when a trace is unavailable.</p>
+<h3>Proposed interaction</h3>
+<p>Put a small readiness checklist beside the first requested action. Reuse the existing sign-in and indexing commands. Distinguish local requirements from actions that change team visibility.</p>
+<ol>
+<li>Compare the workspace path with the Git root using a read-only check. If Git is unavailable or access fails, show that state and retain local Chat where possible. Never offer initialization until absence is confirmed.</li>
+<li>Open Functions in a new checkout. Code0 names the active repository and remembers the selected function locally.</li>
+<li>Show the first unmet requirement and explain why it matters. Offer a bundled read-only sample while sign-in is pending.</li>
+<li>Before indexing, show the destination organisation and exactly which repository would be added. Require an explicit choice.</li>
+<li>Resume the original trace when ready. Ask for a provider only when the requested action needs one.</li>
+</ol>
+<h3>Value and validation</h3>
+<p>Measure the share of new sessions reaching a real repository trace within ten minutes. Count sample completions separately. Test whether users can name the sharing destination before accepting. Any unintended sharing blocks rollout.</p>
+<h3>Dependencies and limits</h3>
+<p>Read VS Code trust state where activation is permitted, account status and index events. If the extension cannot activate, use Marketplace setup guidance. Provide retry for network errors and a read-only state for insufficient permissions. Build the status panel first and add sample data only if sign-in remains the largest observed drop-off.</p></template>
+<template id="proposal3"><h2>03 / Revision check for plans</h2>
+<p><strong>Target</strong> · Reviewers resuming a plan after a pull, and developers working across multiple checkouts.</p>
+<h3>The problem</h3>
+<p>A plan may cite the correct function at yesterday’s revision. Flask’s sampled commit documents a changed context argument. A reviewer needs to know whether a saved call signature still applies before approving a change.</p>
+<h3>Proposed interaction</h3>
+<p>Store the repository identity, revision and a normalized signature fingerprint with each plan reference. On reopen, show only the references that need attention.</p>
+<ol>
+<li>Open a plan pinned to a previous revision.</li>
+<li>Select “Review 1 changed reference”. Compare the saved signature with the current definition side by side.</li>
+<li>Keep the old reference, explicitly replace it, or mark it unresolved. Preserve the original in plan history.</li>
+<li>Show unresolved references in the approval summary.</li>
+</ol>
+<h3>Value and validation</h3>
+<p>Reviewers can distinguish a line shift from a meaningful contract change. Seed ten plans with signature changes and ten with formatting changes. Compare detection and unnecessary reviews against a plain commit mismatch warning. Stop if reviewers routinely dismiss real changes.</p>
+<h3>Dependencies and limits</h3>
+<p>Use local Git objects and a language parser. A shallow clone may lack the base object. Show “Base unavailable” with a manual comparison option. Never fetch silently. Recheck permissions before displaying team content. Begin with Python signatures because body-level semantic comparison is costlier and less predictable.</p></template>
+<template id="requirements"><h2>PRD / Branch evidence in Code0</h2>
+<p><strong>Y Eswar · Proposed pilot · VS Code · Python</strong></p>
+<h3>Decision and objectives</h3>
+<p>When debugging an unfamiliar application, a developer must decide which function could have produced a result. A call graph shows possibilities. A contributor also needs the condition that separates those possibilities. In Flask a route can match, a response can succeed, and the view can still be skipped.</p>
+<p>Start from a Chat citation, with Functions as a second entry point. Help users correctly predict what runs, locate the deciding line and carry a checkable explanation into a plan. Defer cross-repository control flow, automatic edits, test execution and claims about production traffic.</p>
+<h3>Personas and stories</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>User</th>
+<th>Story</th>
+<th>Evidence of completion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contributor investigating an unexpected response</td>
+<td>I want to see what skips my view so I can choose the first breakpoint.</td>
+<td>Identifies the guard and skipped call.</td>
+</tr>
+<tr>
+<td>Maintainer reviewing an agent plan</td>
+<td>I want to inspect the supporting test so I can challenge the proposed change.</td>
+<td>Opens an assertion and explains its limits.</td>
+</tr>
+<tr>
+<td>Agent operator</td>
+<td>I want to pass along only the selected path so the agent preserves the other case.</td>
+<td>Reviews a revision-bound excerpt before insertion.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Journey</h3>
+<pre><code>Unexpected HTTP 200 → Find full_dispatch_request → Compare paths
+                                                       ↓
+Review proposed edit ← Add evidence to plan ← Inspect guard + test
+</code></pre>
+<p>The contributor begins unsure whether the view ran. At comparison, the question changes to which value preprocessing returned. At handoff, the reviewer can inspect the line and reproduce the check without repeating the search.</p>
+<h3>Processing workflow</h3>
+<pre><code>Chat link or trace → Saved local source available?
+                     ├─ No  → Explain missing input → Open source / retry
+                     └─ Yes → Parse enclosing function
+                              ├─ Unsupported → Keep original trace
+                              └─ Guard found → Build two possible paths
+                                               ↓
+                                   Check source fingerprint
+                                   ├─ Changed → Invalidate → Recompute
+                                   └─ Same    → Show paths + test candidates
+</code></pre>
+<h3>Wireframe A · Compare from the editor</h3>
+<pre><code>┌─ FUNCTIONS / flask @ 49943b5 ─────────────────────────────────┐
+│ full_dispatch_request                         [Compare paths] │
+├─ app.py ───────────────────────┬─ Possible paths · static ────┤
+│ rv = self.preprocess_request…  │ ○ None → dispatch_request    │
+│ if rv is None:                 │ ● Other → skip dispatch      │
+│     rv = self.dispatch_request…│ Both → finalize_request      │
+│                                │ Exceptions outside this view │
+├────────────────────────────────┴──────────────────────────────┤
+│ [Open guard]     [Inspect suggested test]     [Add to plan]   │
+└───────────────────────────────────────────────────────────────┘
+</code></pre>
+<h3>Wireframe B · Inspect evidence</h3>
+<pre><code>┌─ EVIDENCE / Non-None return ──────────────────────────────────┐
+│ Source    app.py · full_dispatch_request          [Open line] │
+│ Candidate tests/test_basic.py                     [Open test] │
+│           test_request_preprocessing_early_return             │
+│           assert evts == [1, 2]                              │
+│ Why shown   Hook registration + early-return name             │
+│ Status      Suggested · execution unknown                     │
+│ [Dismiss suggestion]                      [Preview plan text] │
+└───────────────────────────────────────────────────────────────┘
+
+Changed file state  | Source changed since comparison. [Refresh]
+                    | Add to plan disabled until refreshed.
+</code></pre>
+<h3>Wireframe C · Preview the handoff</h3>
+<pre><code>┌─ ADD TO PLAN / flask @ 49943b5 ───────────────────────────────┐
+│ Preserve the distinction between None and an empty string.    │
+│ Guard    src/flask/app.py · 1049–1054                        │
+│ Test     tests/test_basic.py · 736–760 · covers “hello”      │
+│ Gap      Verify an empty response and the after hook.         │
+│ [Cancel]                         [Insert into selected plan]  │
+└───────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>Interaction rule</strong> · The preview describes a possible path. The reviewer can remove references before insertion. Refreshing an outdated comparison requires a new preview.</p>
+<h3>Functional requirements</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Priority</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Must</td>
+<td>Offer Compare paths for a local Python citation or trace, even without a team index. Resolve the chosen symbol by file and range. Explain missing source, parse failure or unsupported guards inline.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Must</td>
+<td>Support a single if guarding a direct call with an is None or is not None check. Display the literal predicate, both outcomes, skipped call and next shared statement where provable.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Must</td>
+<td>Label results as static possibilities. Treat dynamic targets as unresolved. Exclude exceptional exits explicitly. Never infer that a particular request ran.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Must</td>
+<td>Open the matching saved line in VS Code. Track workspace, relative path, revision, content digest and source spans. Invalidate on edits or checkout changes.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Should</td>
+<td>Rank up to three local pytest candidates by references, hook names and test tokens. Show match reasons. Suppress weak matches and offer manual search.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Should</td>
+<td>Preview the predicate, chosen outcome, limitations and relative references before adding to a writable plan. Cancel leaves it untouched. Offer local copy for read-only plans.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Design constraints and dependencies</h3>
+<p>Use the Chat citation or Functions selection and a local syntax tree. Walk the guarded block to its next sibling only when both paths can fall through. Reject ambiguous returns, loops and nested branches in v1. For Flask, treat the ordinary path through the surrounding try block separately from its exception handler. For a bare citation, resolve the enclosing symbol from the cited file and line. Reject paths outside the workspace. A model may rephrase a deterministic result only in a later release.</p>
+<p>Confirm that the trace exposes source ranges in week one. Fall back to editor selection if needed. Test discovery depends on workspace search and excludes ignored files. Plan insertion depends on write access. No new indexing service is required for the local comparison.</p>
+<ul>
+<li><strong>Speed</strong> · Target p95 under 1.5 seconds on 100 warm comparisons of files up to 5,000 lines on the pilot laptop. Load tests separately and cancel work on selection change.</li>
+<li><strong>Privacy</strong> · Respect workspace trust and repository access. Parse locally. Never run project code. Exclude paths, source, prompts and repository names from telemetry.</li>
+<li><strong>Accessibility</strong> · Keyboard selection, screen reader labels and explicit “runs” or “skips” text. Preserve focus when returning from source.</li>
+<li><strong>Reliability</strong> · A parser failure leaves Functions usable. Recheck the digest before navigation and export. Disable export for unsaved changes.</li>
+</ul>
+<h3>Acceptance suite</h3>
+<ol>
+<li>Given Flask at 49943b5, selecting a non-None result shows dispatch skipped and finalization reachable. Selecting None shows dispatch before finalization on normal completion.</li>
+<li>Given an empty string, classify it as non-None. A truthiness comparison fails this test.</li>
+<li>Given a dynamic endpoint, display the registry lookup without inventing the view name. A nested unsupported guard returns an explanation.</li>
+<li>Given a modified buffer, block stale export. Saving and refreshing recomputes the range. A deleted file offers recovery without a broken link.</li>
+<li>Given no relevant tests, show “No matching test found”. A suggested test never receives a passing badge from search alone.</li>
+<li>Given a read-only plan, allow local preview only. Verify that cancel, keyboard navigation and telemetry produce no unintended writes or source disclosure.</li>
+</ol>
+<h3>Delivery plan</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Owner</th>
+<th>Exit condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Week 1 · discovery</td>
+<td>PM + extension engineer</td>
+<td>Observe five developers using current Chat and Functions. Confirm the gap and range access. Stop if the current workflow already solves it.</td>
+</tr>
+<tr>
+<td>Weeks 2–3 · comparison</td>
+<td>Parser + extension engineers</td>
+<td>Pass F1–F4 on Flask and a labelled set of 50 positive and unsupported examples.</td>
+</tr>
+<tr>
+<td>Week 4 · evidence</td>
+<td>Extension + design</td>
+<td>Add candidate tests and preview behind a flag. Review keyboard flow, permissions and failure cases.</td>
+</tr>
+<tr>
+<td>Weeks 5–6 · pilot</td>
+<td>PM + QA</td>
+<td>Run paired study, review errors and decide whether to expand, revise or disable.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Assumes two engineers and part-time design and QA. Cut plan insertion first if the integration slips. Keep source validation in every release.</p>
+<h3>Success and rollout</h3>
+<p><strong>Primary outcome</strong> · Percentage of assigned tasks where a participant identifies the guard, skipped call and correct source within five minutes. Count timeouts as failures. Target a 15 percentage point lift over the current Chat answer.</p>
+<p>Recruit 24 Python developers unfamiliar with the chosen modules. Give each two comparable tasks, one per variant. Counterbalance task and tool order. Blind-score explanations against maintainer answers. Report paired differences and uncertainty. Treat this small pilot as directional.</p>
+<p><strong>Secondary measures</strong> · Target 20% lower median time among correct tasks and at least 70% of surfaced top suggestions judged relevant by reviewers. Report the fraction of tasks receiving suggestions alongside relevance to expose over-filtering.</p>
+<p><strong>Guardrails</strong> · Require at least 95% correct displayed comparisons on the labelled set, zero stale exports in QA and the latency budget above. Record opt-in counts for compare, source open, suggestion dismissal, refresh and plan insertion. Clicks alone cannot establish comprehension.</p>
+<p>Release to an opt-in cohort only after QA. Disable the comparison flag on a privacy failure or reproducible wrong-path export. If speed improves but accuracy falls, revise the wording and retest. Expand to another language only after repeating the outcome study on a second repository.</p></template>
+</body></html>

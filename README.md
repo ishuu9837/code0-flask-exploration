@@ -33,3 +33,15 @@ Four focused tests passed for dispatch, early return, routing errors and callbac
 [Flask checks identity with None](https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/app.py#L1049-L1054). A truthiness check would misclassify the empty string. All three responses were successful, so the status alone cannot tell a reviewer whether the view ran.
 
 These checks cover ordinary request processing at the pinned revision. They do not exercise every exception path or the full upstream CI matrix.
+
+## Interactive case study
+
+[Open the website](https://ishuu9837.github.io/code0-flask-exploration/) · [Read the report](docs/downloads/Y-Eswar-Code0-Flask.pdf) · [Download the complete study](docs/downloads/Code0-Flask-Submission.zip)
+
+The site in [docs](docs/) replays the three observed responses. It includes the original workspace captures, five findings, a sortable list of twelve opportunities, three proposals and the Branch Evidence PRD. The proposed UI and pilot targets are identified separately from the observed results.
+
+To preview locally, run `python3 -m http.server 8000 --directory docs` from the repository root and visit http://localhost:8000/. The site uses self-hosted fonts, HTML, CSS and plain JavaScript. GitHub Pages serves the `docs/` folder on `main`.
+
+### Attribution
+
+The Frigga wordmark and Marketplace capture were provided for this case study. The CodeZero icon is from the installed extension. The project is an independent evaluation. Manrope and JetBrains Mono are distributed under the SIL Open Font License. See [font licenses](docs/fonts).
