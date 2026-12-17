@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .DS_Store
 flask/
+.vercel/
 
 # Local design and browser checks
 docs/.taste-skill/

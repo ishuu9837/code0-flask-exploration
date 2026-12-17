@@ -44,7 +44,7 @@ To preview locally, run `python3 -m http.server 8000 --directory docs` from the 
 
 ### Deploy on Vercel
 
-Import the `main` branch, set **Root Directory** to `docs` and choose **Other** as the framework preset. The directory contains a ready-to-serve `index.html` and all static assets. No build command, Python environment or environment variables are needed.
+Import `main` with **Root Directory** set to the repository root (`./`). [vercel.json](vercel.json) selects **Other**, skips installation and build commands, and publishes only `docs/`. The Python files at the root are for the local Flask checks. The website needs no Python runtime or environment variables.
 
 ### Attribution
 
